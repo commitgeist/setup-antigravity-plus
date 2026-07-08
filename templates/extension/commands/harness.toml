@@ -1,0 +1,26 @@
+description = "Mostra o estado do harness de guardrails: hooks registrados, checks ativos e policies."
+
+prompt = """
+🧑‍💻 **Identidade**: você está atuando diretamente (sem subagente específico) para
+diagnosticar o estado do harness. Mostre claramente se a extension está ativa.
+
+Me dê um panorama do harness de guardrails deste projeto. Use os dados abaixo:
+
+Checks do harness (registry):
+```json
+!{cat .gemini/hooks/registry.json 2>/dev/null || echo '{}'}
+```
+
+Hook registrado no manifest da extension:
+```json
+!{cat .gemini/gemini-extension.json 2>/dev/null | jq '.hooks' || echo '{}'}
+```
+
+Policies (extension scope — funcionam em extension):
+!{ls .gemini/policies/*.toml 2>/dev/null || echo "nenhuma policy local"}
+
+Explique, em português e de forma concisa:
+1. Quais tools são interceptadas e por quais checks.
+2. O que cada check bloqueia.
+3. Como eu adicionaria uma regra nova (arquivo em hooks/checks/ + entrada no registry).
+"""

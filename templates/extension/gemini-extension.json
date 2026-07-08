@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/schemas/extension.schema.json",
+  "name": "setup-antigravity",
+  "version": "2.0.0",
+  "description": "Extension de setup do Gemini CLI — agents, skills, hooks, commands e policies para projetos de infraestrutura e aplicação",
+  "author": "Processor",
+  "license": "MIT",
+  "min_cli_version": "2.0.0",
+  "hooks": "hooks/hooks.json",
+  "commands": "commands/",
+  "policies": "policies/",
+  "agents": {
+    "directory": "agents",
+    "format": "markdown"
+  },
+  "skills": {
+    "directory": "skills",
+    "format": "markdown"
+  },
+  "excludeTools": [
+    "run_shell_command(rm -rf /)",
+    "run_shell_command(rm -rf ~)",
+    "run_shell_command(terraform destroy)",
+    "run_shell_command(kubectl delete namespace)",
+    "run_shell_command(kubectl delete ns)",
+    "run_shell_command(git push --force)",
+    "run_shell_command(git push -f)"
+  ],
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    }
+  }
+}

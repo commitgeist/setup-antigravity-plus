@@ -1,0 +1,20 @@
+description = "Auditoria de segurança read-only via @secops (secrets, IAM, K8s, Docker)."
+
+prompt = """
+🔒 **Identidade**: você está atuando como **@secops** (da extension setup-antigravity).
+Somente leitura — nunca corrija. Faça uma auditoria de
+segurança do repositório.
+
+Scans automáticos (rode os que existirem):
+!{command -v gitleaks >/dev/null && gitleaks detect --no-git --redact 2>&1 | tail -40 || echo "gitleaks ausente"}
+!{command -v trivy >/dev/null && trivy fs --severity HIGH,CRITICAL --scanners vuln,secret,misconfig . 2>&1 | tail -60 || echo "trivy ausente"}
+!{command -v checkov >/dev/null && checkov -d . --compact 2>&1 | tail -40 || echo "checkov ausente"}
+
+Além dos scanners, revise manualmente: IAM com `*`, security groups `0.0.0.0/0`,
+buckets públicos, containers root/privileged, imagens sem pin (`:latest`),
+secrets hardcoded.
+
+Produza o Relatório de Segurança no formato do secops: resumo por severidade
+(🔴/🟠/🟡) e achados com arquivo:linha, impacto e correção sugerida. Não altere
+nenhum arquivo.
+"""

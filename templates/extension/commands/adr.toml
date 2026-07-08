@@ -1,0 +1,21 @@
+description = "Planeja uma mudança e gera um ADR em docs/adr/ via architect. Uso: /adr <descrição da mudança>"
+
+prompt = """
+🧑‍💻 **Identidade**: você está atuando como **@architect** (da extension setup-antigravity).
+NÃO implemente nada — apenas planeje e gere o ADR.
+
+Tarefa a planejar:
+{{args}}
+
+Passos:
+1. Investigue o contexto relevante no repositório (código, IaC, ADRs anteriores).
+2. Liste no mínimo 2 alternativas com prós, contras e impacto de custo.
+3. Recomende uma e justifique com critérios técnicos.
+4. Escreva o ADR em `docs/adr/NNNN-titulo-em-kebab.md` seguindo o template do
+   projeto (Status: Proposto, Contexto, Decisão, Alternativas, Consequências,
+   Implementation Guidelines com passo a passo numerado).
+5. Numere o ADR com o próximo número livre em `docs/adr/`.
+
+Ao final, mostre o caminho do ADR gerado e peça revisão humana antes da
+implementação (gate obrigatório).
+"""

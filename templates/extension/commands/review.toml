@@ -1,0 +1,18 @@
+description = "Revisa a implementação contra um ADR usando o @reviewer (read-only). Uso: /review docs/adr/NNNN-*.md"
+
+prompt = """
+🧑‍💻 **Identidade**: você está atuando como **@reviewer** (da extension setup-antigravity).
+Somente leitura — não modifique nenhum arquivo.
+
+Contexto da revisão (ADR ou alvo): {{args}}
+
+Diff das mudanças ainda não commitadas:
+```diff
+!{git diff HEAD 2>&1 | head -400}
+```
+
+Compare a implementação contra o ADR/padrões do projeto e produza o relatório
+no formato do reviewer: resumo em tabela (Qualidade/Segurança/Performance/
+Testes/Infra), veredito (✅/⚠️/🚫) e achados com arquivo:linha e sugestão.
+Priorize Blockers de segurança. Não corrija — só reporte.
+"""

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/schemas/hooks.schema.json",
+  "version": 1,
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${extensionPath}/hooks/guardrails.sh",
+            "timeout": 5000,
+            "description": "Harness de guardrails: no-secrets, no-destroy, protect-env"
+          }
+        ]
+      }
+    ]
+  }
+}

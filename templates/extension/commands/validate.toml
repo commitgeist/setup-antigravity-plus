@@ -1,0 +1,26 @@
+description = "Roda as validações do projeto (Terraform, K8s, Docker, Shell) e reporta só o que falhar."
+
+prompt = """
+Rode as validações relevantes ao que existe no repositório e reporte de forma
+concisa. **Não corrija nada** sem me perguntar — só relate.
+
+Detecte o que se aplica e execute:
+
+- Terraform (se houver `*.tf`):
+  !{terraform fmt -check -recursive 2>&1 | head -40}
+  !{terraform validate 2>&1 | head -40}
+  !{command -v tflint >/dev/null && tflint 2>&1 | head -40 || echo "tflint ausente"}
+  !{command -v checkov >/dev/null && checkov -d . --compact 2>&1 | tail -40 || echo "checkov ausente"}
+
+- Kubernetes (se houver manifests):
+  !{command -v kube-linter >/dev/null && kube-linter lint . 2>&1 | head -40 || echo "kube-linter ausente"}
+
+- Docker (se houver Dockerfile):
+  !{command -v hadolint >/dev/null && find . -name Dockerfile -exec hadolint {} + 2>&1 | head -40 || echo "hadolint ausente"}
+
+- Shell (se houver `*.sh`):
+  !{command -v shellcheck >/dev/null && find . -name '*.sh' -not -path './.git/*' -exec shellcheck {} + 2>&1 | head -40 || echo "shellcheck ausente"}
+
+Resuma numa tabela: ferramenta | status (✅/❌) | nº de problemas. Depois liste
+os problemas priorizados. Se tudo passou, diga apenas que passou.
+"""

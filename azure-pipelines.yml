@@ -1,0 +1,43 @@
+# CI do setup-antigravity-plus — setup é código, trata como código
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: |
+      sudo apt-get update -qq
+      sudo apt-get install -y -qq shellcheck jq bats
+    displayName: Instalar dependências
+
+  - script: bash -n setup.sh
+    displayName: Sintaxe (bash -n)
+
+  - script: |
+      shellcheck setup.sh
+      shellcheck tests/*.bats
+      shellcheck templates/extension/hooks/guardrails.sh
+      shellcheck templates/extension/hooks/lib/common.sh
+      shellcheck templates/extension/hooks/checks/*.sh
+    displayName: Lint (shellcheck)
+
+  - script: |
+      jq empty templates/extension/gemini-extension.json
+      jq empty templates/extension/hooks/hooks.json
+      jq empty templates/extension/hooks/registry.json
+    displayName: Validar JSON dos templates
+
+  - script: |
+      bash -n templates/extension/hooks/guardrails.sh
+      bash -n templates/extension/hooks/lib/common.sh
+      for f in templates/extension/hooks/checks/*.sh; do bash -n "$f"; done
+    displayName: Sintaxe dos hooks (bash -n)
+
+  - script: bats tests/
+    displayName: Testes (bats)

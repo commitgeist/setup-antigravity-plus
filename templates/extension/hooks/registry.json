@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "description": "Registro de checks do guardrail (hook BeforeTool do Gemini CLI). Cada check é um script com exit code em hooks/checks/. Adicionar um arquivo + uma entrada aqui = nova regra IMPOSTA, sem tocar em guardrails.sh. Esta é a extensibilidade do harness. O runner é hooks/guardrails.sh, registrado em hooks/hooks.json da extension.",
+  "checks": [
+    {
+      "id": "protect-env",
+      "script": "20-protect-env.sh",
+      "enabled": true,
+      "priority": 20,
+      "on": ["write_file", "replace"],
+      "description": "Bloqueia escrita/edição em arquivos .env versionáveis (.env.example é permitido)."
+    },
+    {
+      "id": "no-destroy",
+      "script": "30-no-destroy.sh",
+      "enabled": true,
+      "priority": 30,
+      "on": ["run_shell_command"],
+      "description": "Bloqueia comandos destrutivos: terraform destroy, kubectl delete namespace, git push --force, rm -rf catastrófico, drop database."
+    },
+    {
+      "id": "no-secrets",
+      "script": "40-no-secrets.sh",
+      "enabled": true,
+      "priority": 40,
+      "on": ["write_file", "replace"],
+      "description": "Bloqueia secrets hardcoded (AWS key, PEM, token Slack/GitHub, credencial literal) em arquivo gerado."
+    }
+  ]
+}

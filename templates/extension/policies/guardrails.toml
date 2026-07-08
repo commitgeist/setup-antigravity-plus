@@ -1,0 +1,91 @@
+# guardrails.toml — Policy Engine do Gemini CLI (camada declarativa de permissão)
+#
+# Gerado por setup-antigravity. Complementa os hooks (hooks/) — defesa
+# em profundidade: se um hook for desativado, a policy ainda barra o crítico.
+#
+# Diferente do scope de projeto (issue #18186), EM EXTENSION as policies
+# funcionam normalmente (tier 2). Esta é a camada declarativa que reforça
+# as mesmas regras dos hooks, porém sem execução de script.
+#
+# Schema: docs/reference/policy-engine.md. decision ∈ allow|deny|ask_user.
+# priority 0-999 (maior vence). commandPrefix/commandRegex = açúcar p/ shell.
+
+# ── Destrutivos catastróficos: deny total ───────────────────────────────────
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "rm\\s+-rf\\s+(/|~|\\*)"
+decision = "deny"
+priority = 900
+denyMessage = "Remoção recursiva catastrófica bloqueada pela policy."
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "terraform destroy"
+decision = "deny"
+priority = 900
+denyMessage = "terraform destroy é bloqueado. Destruição de infra passa por ADR e execução manual auditada."
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["kubectl delete namespace", "kubectl delete ns"]
+decision = "deny"
+priority = 900
+denyMessage = "Deleção de namespace K8s bloqueada. GitOps: mudanças via commit nos repos argocd-manifests-*."
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "git\\s+push\\s+.*(--force|-f)"
+decision = "deny"
+priority = 900
+denyMessage = "Force push bloqueado (reescrita de histórico)."
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["mkfs", "dd if="]
+decision = "deny"
+priority = 900
+denyMessage = "Operação de disco de baixo nível bloqueada."
+
+# ── Escrita em .env: deny ────────────────────────────────────────────────────
+[[rule]]
+toolName = ["write_file", "replace"]
+argsPattern = '"file_path":"[^"]*\\.env($|[^.])'
+decision = "deny"
+priority = 800
+denyMessage = "Escrita em .env bloqueada. Use .env.example + Key Vault / Variable Groups."
+
+# ── Mudanças de estado de infra: exigem confirmação ──────────────────────────
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = ["terraform apply", "kubectl apply", "helm upgrade", "helm install", "argocd app sync"]
+decision = "ask_user"
+priority = 500
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "git push"
+decision = "ask_user"
+priority = 500
+
+# ── Subagents read-only (reviewer, secops): nega mutadores de arquivo ────────
+[[rule]]
+toolName = ["write_file", "replace"]
+subagent = "reviewer"
+decision = "deny"
+priority = 700
+denyMessage = "reviewer é somente-leitura. Reporte o achado; a correção é de outro agente."
+
+[[rule]]
+toolName = ["write_file", "replace"]
+subagent = "secops"
+decision = "deny"
+priority = 700
+denyMessage = "secops é somente-leitura. Reporte a vulnerabilidade; não corrija."
+
+# ── Subagent architect: sem shell ────────────────────────────────────────────
+[[rule]]
+toolName = "run_shell_command"
+subagent = "architect"
+decision = "deny"
+priority = 700
+denyMessage = "architect planeja, não executa. Gere o ADR; a implementação é do devops-engineer/developer."
